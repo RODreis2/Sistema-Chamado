@@ -1,0 +1,400 @@
+PLANO DO PROJETO - SISTEMA DE CHAMADOS INTERNOS
+
+1. Objetivo
+
+Construir uma aplicacao web para controle de chamados internos, permitindo que funcionarios registrem demandas e que a equipe responsavel acompanhe, priorize e distribua o atendimento.
+
+O projeto sera dividido em duas partes:
+
+- Backend: escrito manualmente em Go.
+- Frontend: React com TypeScript, consumindo a API do backend.
+
+
+2. Stack Tecnologica
+
+Backend:
+
+- Go
+- API REST
+- PostgreSQL
+- Docker Compose para banco local
+- Driver SQL nativo ou biblioteca leve para acesso ao banco
+- Migrations para criacao das tabelas
+- Testes unitarios para regras de negocio
+
+Frontend:
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- TanStack Query para comunicacao com a API
+- React Hook Form e Zod para formularios e validacoes
+
+Infraestrutura local:
+
+- Docker Compose para subir o PostgreSQL
+- Arquivo .env para configuracoes locais
+- README com instrucoes de instalacao, execucao e decisoes tecnicas
+
+
+3. Estrutura Sugerida do Repositorio
+
+VagaProject/
+  backend/
+    cmd/
+      api/
+    internal/
+      handlers/
+      services/
+      repositories/
+      models/
+    migrations/
+    tests/
+    .env.example
+    README.md
+
+  frontend/
+    src/
+      components/
+      pages/
+      services/
+      types/
+      routes/
+    .env.example
+    README.md
+
+  docker-compose.yml
+  README.md
+  PLANO_PROJETO.txt
+
+
+4. Modelo de Dados
+
+Tabela: responsibles
+
+Campos:
+
+- id
+- name
+- active
+- created_at
+
+Observacao:
+
+O sistema deve iniciar com pelo menos 3 responsaveis cadastrados.
+Nao sera necessario criar tela propria para cadastro de responsaveis nesta primeira versao.
+
+
+Tabela: tickets
+
+Campos:
+
+- id
+- title
+- description
+- priority
+- status
+- responsible_id
+- created_at
+- updated_at
+
+Valores de priority:
+
+- low
+- medium
+- high
+
+Valores de status:
+
+- open
+- in_progress
+- resolved
+- closed
+
+Definicao de chamado em aberto:
+
+Para a regra de distribuicao automatica, serao considerados "em aberto" os chamados com status:
+
+- open
+- in_progress
+
+Serao considerados concluidos:
+
+- resolved
+- closed
+
+Essa decisao deve ser documentada no README, pois afeta diretamente a regra de balanceamento de trabalho.
+
+
+5. Regra de Distribuicao Automatica
+
+Ao criar ou editar um chamado, o usuario podera escolher entre:
+
+- Atribuicao manual: selecionar diretamente um responsavel.
+- Atribuicao automatica: o sistema escolhe o responsavel com menos chamados em aberto.
+
+Fluxo da atribuicao automatica:
+
+1. Buscar todos os responsaveis ativos.
+2. Contar quantos chamados em aberto cada responsavel possui.
+3. Selecionar o responsavel com menor quantidade de chamados em aberto.
+4. Em caso de empate, escolher o responsavel com menor id.
+5. Atribuir o chamado ao responsavel selecionado.
+
+Essa regra deve ficar no backend e deve possuir teste unitario.
+
+
+6. Endpoints da API
+
+Responsaveis:
+
+GET /api/responsibles
+
+Retorna os responsaveis disponiveis para atribuicao de chamados.
+
+
+Chamados:
+
+GET /api/tickets
+
+Lista chamados. Pode aceitar filtros por status, prioridade, responsavel e termo de busca.
+
+
+GET /api/tickets/{id}
+
+Retorna os detalhes de um chamado especifico.
+
+
+POST /api/tickets
+
+Cria um chamado.
+
+Exemplo com atribuicao automatica:
+
+{
+  "title": "Impressora nao funciona",
+  "description": "A impressora do financeiro esta travando.",
+  "priority": "medium",
+  "status": "open",
+  "assignment_mode": "auto",
+  "responsible_id": null
+}
+
+Exemplo com atribuicao manual:
+
+{
+  "title": "Computador travou",
+  "description": "Notebook nao inicia.",
+  "priority": "high",
+  "status": "open",
+  "assignment_mode": "manual",
+  "responsible_id": 2
+}
+
+
+PUT /api/tickets/{id}
+
+Atualiza um chamado existente.
+
+
+DELETE /api/tickets/{id}
+
+Remove um chamado.
+
+
+GET /api/tickets/stats
+
+Retorna dados resumidos para o dashboard/listagem, como:
+
+- total de chamados
+- chamados abertos
+- chamados em andamento
+- chamados resolvidos
+- chamados de alta prioridade
+
+
+7. Telas do Frontend
+
+Tela: Listagem de Chamados
+
+Rota:
+
+/tickets
+
+Funcionalidades:
+
+- Exibir lista de chamados.
+- Buscar por titulo ou descricao.
+- Filtrar por status.
+- Filtrar por prioridade.
+- Filtrar por responsavel.
+- Exibir responsavel atual.
+- Destacar prioridade visualmente.
+- Exibir cards de resumo no topo.
+- Botao para criar novo chamado.
+
+
+Tela: Criacao de Chamado
+
+Rota:
+
+/tickets/new
+
+Campos:
+
+- titulo
+- descricao
+- prioridade
+- modo de atribuicao: automatico ou manual
+- responsavel, quando o modo for manual
+
+Comportamento:
+
+- Status inicial sugerido: open.
+- Ao salvar, redirecionar para listagem ou detalhe do chamado.
+
+
+Tela: Detalhe do Chamado
+
+Rota:
+
+/tickets/{id}
+
+Informacoes:
+
+- titulo
+- descricao
+- prioridade
+- status
+- responsavel
+- data de abertura
+- ultima atualizacao
+
+Acoes:
+
+- Editar chamado
+- Voltar para listagem
+
+
+Tela: Edicao de Chamado
+
+Rota:
+
+/tickets/{id}/edit
+
+Funcionalidades:
+
+- Editar titulo, descricao, prioridade, status e responsavel.
+- Permitir usar atribuicao automatica novamente, se fizer sentido para o fluxo.
+- Salvar alteracoes.
+
+
+8. Ordem Recomendada de Desenvolvimento
+
+Etapa 1 - Preparacao
+
+- Criar repositorio Git.
+- Criar estrutura de pastas backend/ e frontend/.
+- Criar docker-compose.yml com PostgreSQL.
+- Criar README inicial.
+
+
+Etapa 2 - Backend Base
+
+- Inicializar modulo Go.
+- Configurar conexao com PostgreSQL.
+- Criar migrations das tabelas responsibles e tickets.
+- Criar seed com pelo menos 3 responsaveis.
+- Criar health check da API.
+
+
+Etapa 3 - Backend de Chamados
+
+- Implementar modelos.
+- Implementar repositorios.
+- Implementar handlers REST.
+- Implementar validacoes.
+- Implementar CRUD de chamados.
+- Implementar listagem com filtros basicos.
+
+
+Etapa 4 - Regra de Distribuicao
+
+- Implementar servico de atribuicao automatica.
+- Contar chamados em aberto por responsavel.
+- Tratar empate pelo menor id.
+- Criar testes unitarios para a regra.
+
+
+Etapa 5 - Frontend Base
+
+- Inicializar React com Vite e TypeScript.
+- Configurar Tailwind CSS.
+- Configurar rotas.
+- Criar cliente HTTP para API.
+- Criar tipos TypeScript compatíveis com o contrato da API.
+
+
+Etapa 6 - Frontend de Chamados
+
+- Criar tela de listagem.
+- Criar filtros.
+- Criar tela de criacao.
+- Criar tela de detalhe.
+- Criar tela de edicao.
+- Criar componentes compartilhados de formulario, status, prioridade e responsavel.
+
+
+Etapa 7 - Integracao e Ajustes
+
+- Validar fluxo completo com backend e frontend rodando localmente.
+- Ajustar mensagens de erro.
+- Ajustar estados de carregamento.
+- Ajustar responsividade.
+- Conferir consistencia visual.
+
+
+Etapa 8 - Documentacao Final
+
+- Documentar como rodar o banco via Docker.
+- Documentar como rodar o backend.
+- Documentar como rodar o frontend.
+- Documentar variaveis de ambiente.
+- Documentar decisoes tecnicas.
+- Documentar criterio de chamados em aberto.
+- Documentar criterio de desempate na atribuicao automatica.
+
+
+9. Criterios de Qualidade
+
+- Codigo organizado por responsabilidade.
+- Regras de negocio fora dos handlers HTTP.
+- Validacoes claras na entrada da API.
+- Teste unitario da distribuicao automatica.
+- Frontend componentizado.
+- Tratamento de loading, erro e lista vazia.
+- README suficiente para qualquer avaliador rodar o projeto localmente.
+
+
+10. Escopo Inicial e Trade-offs
+
+O escopo inicial nao tera:
+
+- Login/autenticacao.
+- Cadastro completo de responsaveis via tela.
+- Permissoes por perfil.
+- Historico detalhado de alteracoes.
+- Comentarios em chamados.
+- Upload de anexos.
+
+Esses itens podem ser citados no README como evolucoes futuras.
+
+O foco da primeira versao sera entregar bem:
+
+- CRUD de chamados.
+- Selecao de responsavel.
+- Distribuicao automatica justa.
+- Listagem util para acompanhamento.
+- Execucao local simples.

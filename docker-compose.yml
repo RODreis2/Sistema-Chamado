@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vaga-project-postgres
+    environment:
+      POSTGRES_DB: vaga_project
+      POSTGRES_USER: vaga_user
+      POSTGRES_PASSWORD: vaga_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaga_user -d vaga_project"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

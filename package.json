@@ -1,0 +1,11 @@
+{
+  "name": "vaga-project",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "build": "npm --prefix frontend run build",
+    "test": "cd backend && GOCACHE=${GOCACHE:-/tmp/go-cache} go test ./...",
+    "audit": "npm --prefix frontend audit"
+  }
+}
