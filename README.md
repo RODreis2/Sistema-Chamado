@@ -8,7 +8,7 @@ Aplicacao web para registrar e acompanhar chamados internos. O backend foi escri
 - Listagem com filtros por status, prioridade, responsavel e busca textual.
 - Tela de criação, edicao e detalhe de chamados.
 - Cards de resumo com totais da base.
-- Atribuicao manual ou automatica de responsavel.
+- Atribuição manual ou automatica de responsavel.
 - Seed inicial com 3 responsaveis ativos.
 - Cadastro de novos responsaveis para atribuicao de chamados.
 
