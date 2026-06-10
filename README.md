@@ -6,7 +6,7 @@ Aplicacao web para registrar e acompanhar chamados internos. O backend foi escri
 
 - CRUD de chamados via API.
 - Listagem com filtros por status, prioridade, responsavel e busca textual.
-- Tela de criacao, edicao e detalhe de chamados.
+- Tela de criação, edicao e detalhe de chamados.
 - Cards de resumo com totais da base.
 - Atribuicao manual ou automatica de responsavel.
 - Seed inicial com 3 responsaveis ativos.
@@ -133,7 +133,8 @@ npm run build
 
 ## Decisoes tecnicas
 
-Para a distribuicao automatica, chamados em aberto sao os chamados com status `open` ou `in_progress`. Chamados `resolved` e `closed` nao entram na contagem.
+Para a distribuição automatica, chamad.
+Comentarios em chamadosos em aberto sao os chamados com status `open` ou `in_progress`. Chamados `resolved` e `closed` nao entram na contagem.
 
 Quando ha empate na quantidade de chamados em aberto, o backend escolhe o responsavel ativo com menor `id`.
 
